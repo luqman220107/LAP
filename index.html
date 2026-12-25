@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ArenaFlow — Booking Lapangan Futsal, Basket, Padel, Badminton & Mini Soccer</title>
+  <meta name="description" content="Booking lapangan olahraga tanpa chat, bebas bentrok, dan bayar DP transparan. Padel, Futsal, Basket, Badminton, dan Mini Soccer.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="css/theme.css" rel="stylesheet">
+  <link href="css/hero.css" rel="stylesheet">
+</head>
+<body>
+  <!-- Loader Hairline ala AERIS -->
+  <div id="af-hero-loader" class="af-hero-loader">
+    <div class="af-hero-loader-mark">ARENAFLOW</div>
+    <div class="af-hero-loader-track"><div id="af-hero-loader-bar" class="af-hero-loader-bar"></div></div>
+  </div>
+
+  <!-- Maintenance Banner -->
+  <div id="af-maint-banner" class="af-maint-banner d-none">
+    <i class="bi bi-tools me-2"></i>Website sedang dalam <strong>Mode Pemeliharaan (Maintenance)</strong>. Pemesanan online sementara ditutup, namun jadwal tetap dapat dilihat.
+  </div>
+
+  <!-- Full-Viewport Cinematic Hero -->
+  <section class="af-hero" id="top">
+    <div id="af-hero-stage" class="af-hero-stage"></div>
+    <div class="af-hero-scrim-top"></div>
+    <div class="af-hero-scrim-bottom"></div>
+
+    <!-- Top Minimalist Navigation -->
+    <nav class="af-hero-nav af-hero-reveal" style="transition-delay:0.15s;">
+      <div class="af-hero-links">
+        <a href="#katalog" class="af-hero-link">Cari Venue</a>
+        <a href="#cara-booking" class="af-hero-link">Cara Booking</a>
+      </div>
+
+      <button type="button" class="af-hero-burger" data-bs-toggle="offcanvas" data-bs-target="#afMobileMenu" aria-label="Menu">
+        <i class="bi bi-list fs-4"></i>
+      </button>
+
+      <a href="index.html" class="af-hero-wordmark">
+        <span class="af-hero-wordmark-main">ARENAFLOW</span>
+        <span class="af-hero-wordmark-sub">SPORTS ARENA</span>
+      </a>
+
+      <div class="af-hero-links" id="af-hero-nav-right">
+        <a href="akun.html" class="af-hero-link">E-Ticket</a>
+        <a href="login.html" class="af-hero-link">Masuk</a>
+      </div>
+    </nav>
+
+    <!-- Bottom Left Chapter & Editorial Headline -->
+    <div class="af-hero-copy af-hero-reveal" style="transition-delay:0.28s;">
+      <div class="af-chapter-row">
+        <span class="af-chapter-line"></span>
+        <span id="af-chapter-label" class="af-chapter-label">01 · Padel Court</span>
+      </div>
+      <h1 class="af-hero-headline">
+        <span class="af-headline-mask"><span id="af-headline-1" class="af-headline-line">Reserve</span></span>
+        <span class="af-headline-mask"><span id="af-headline-2" class="af-headline-line">the Court</span></span>
+      </h1>
+      <div class="af-hero-cta-row">
+        <a href="#cari" class="af-hero-cta-main">
+          <span>Cari Slot Kosong</span>
+          <i class="bi bi-arrow-down-right"></i>
+        </a>
+      </div>
+    </div>
+
+    <!-- Bottom Right Two Floating White Cards -->
+    <div class="af-hero-cards af-hero-reveal" style="transition-delay:0.4s;">
+      <button type="button" id="af-hero-next-card" class="af-float-card af-float-next">
+        <img id="af-next-thumb" class="af-float-thumb" src="assets/sport-futsal.jpg" alt="Cabang olahraga berikutnya">
+        <div class="pe-4">
+          <div class="af-float-eyebrow">NEXT</div>
+          <div id="af-next-title" class="af-float-title">Futsal Indoor</div>
+          <p id="af-next-sub" class="af-float-sub mb-0">Interlock pro &amp; lampu arena</p>
+        </div>
+        <span class="af-float-arrow"><i class="bi bi-arrow-right"></i></span>
+      </button>
+
+      <a href="#malam-ini" class="af-float-card af-float-stat">
+        <div>
+          <span id="af-hero-tonight-count" class="af-stat-num">—</span><span class="af-stat-unit">slot</span>
+        </div>
+        <div class="af-stat-caption">kosong malam ini<br>(mulai 17:00)</div>
+      </a>
+    </div>
+
+    <!-- Right-Edge Vertical Ruler -->
+    <div id="af-hero-ruler" class="af-hero-ruler af-hero-reveal" style="transition-delay:0.5s;"></div>
+
+    <!-- Scroll Hint -->
+    <div id="af-scroll-hint" class="af-scroll-hint">
+      <div class="af-mouse"></div>
+      <span class="af-scroll-label">Scroll to explore</span>
+    </div>
+  </section>
+
+  <!-- Mobile Offcanvas Menu -->
+  <div class="offcanvas offcanvas-end" tabindex="-1" id="afMobileMenu">
+    <div class="offcanvas-header border-bottom">
+      <h5 class="offcanvas-title font-wordmark">ARENAFLOW</h5>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+    </div>
+    <div class="offcanvas-body d-flex flex-column gap-2">
+      <a href="#cari" class="btn btn-af-outline text-start" data-bs-dismiss="offcanvas"><i class="bi bi-search me-2"></i>Cari Venue</a>
+      <a href="#malam-ini" class="btn btn-af-outline text-start" data-bs-dismiss="offcanvas"><i class="bi bi-moon-stars me-2"></i>Kosong Malam Ini</a>
+      <a href="#cara-booking" class="btn btn-af-outline text-start" data-bs-dismiss="offcanvas"><i class="bi bi-check2-circle me-2"></i>Cara Booking</a>
+      <hr>
+      <div id="af-mobile-auth-links">
+        <a href="login.html" class="btn btn-af-primary w-100 mb-2">Masuk</a>
+        <a href="register.html" class="btn btn-af-outline w-100">Daftar Akun Pelanggan</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Search Shell -->
+  <section id="cari" class="container" style="margin-top:-36px; position:relative; z-index:12;">
+    <div class="af-search-shell">
+      <form id="af-search-form" class="row g-3 align-items-end">
+        <div class="col-12 col-md-3">
+          <label class="form-label">Cari Nama / Fasilitas</label>
+          <input type="text" id="af-filter-q" class="form-control" placeholder="Misal: Condongcatur, AC, parkir">
+        </div>
+        <div class="col-6 col-md-2">
+          <label class="form-label">Olahraga</label>
+          <select id="af-filter-sport" class="form-select"><option value="">Semua Olahraga</option></select>
+        </div>
+        <div class="col-6 col-md-2">
+          <label class="form-label">Kecamatan</label>
+          <select id="af-filter-kec" class="form-select"><option value="">Semua Kecamatan</option></select>
+        </div>
+        <div class="col-6 col-md-2">
+          <label class="form-label">Tanggal</label>
+          <input type="date" id="af-filter-tanggal" class="form-control">
+        </div>
+        <div class="col-6 col-md-1">
+          <label class="form-label">Jam</label>
+          <select id="af-filter-jam" class="form-select"><option value="">Jam Bebas</option></select>
+        </div>
+        <div class="col-12 col-md-2">
+          <button type="submit" id="af-search-btn" class="btn btn-af-primary w-100">
+            <i class="bi bi-search me-1"></i> Cari Slot
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <main class="container py-5">
+    <div id="af-api-warning"></div>
+
+    <!-- Sport Chips -->
+    <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+      <div class="d-flex gap-2 overflow-auto pb-2" id="af-sport-chips"></div>
+      <button type="button" id="af-refresh-home" class="btn btn-af-outline btn-sm flex-shrink-0" title="Refresh data terbaru">
+        <i class="bi bi-arrow-clockwise"></i><span class="d-none d-sm-inline ms-1">Refresh</span>
+      </button>
+    </div>
+
+    <!-- Masih Kosong Malam Ini -->
+    <section id="malam-ini" class="mb-5">
+      <div class="d-flex justify-content-between align-items-end mb-3">
+        <div>
+          <span class="af-sport-tag af-prime-tag mb-1"><i class="bi bi-lightning-charge-fill me-1"></i>Prime Time</span>
+          <h2 class="h4 fw-bold mb-0">Masih Kosong Malam Ini</h2>
+        </div>
+        <span class="text-muted small">Slot tersedia mulai pukul 17:00</span>
+      </div>
+      <div class="d-flex gap-3 overflow-auto pb-2" id="af-tonight-list"></div>
+    </section>
+
+    <!-- Venue Catalog Grid -->
+    <section id="katalog" class="mb-5">
+      <div class="d-flex justify-content-between align-items-end mb-3">
+        <div>
+          <div class="text-muted small fw-semibold text-uppercase" style="letter-spacing:0.1em;">Direktori Venue</div>
+          <h2 class="h3 fw-bold mb-0">Pilih Venue &amp; Lihat Slot Langsung</h2>
+        </div>
+        <span id="af-result-count" class="text-muted small">—</span>
+      </div>
+      <div class="row g-4" id="af-venue-grid"></div>
+    </section>
+
+    <!-- 3 Step Guide -->
+    <section id="cara-booking" class="py-4">
+      <div class="text-center mb-4">
+        <div class="text-muted small fw-semibold text-uppercase" style="letter-spacing:0.14em;">Simpel &amp; Transparan</div>
+        <h2 class="h3 fw-bold">Cara Booking 3 Langkah</h2>
+      </div>
+      <div class="row g-4">
+        <div class="col-md-4">
+          <div class="af-card p-4 h-100">
+            <div class="af-step-num">01</div>
+            <h5 class="fw-semibold">Cari &amp; Pilih Slot</h5>
+            <p class="text-muted small mb-0">Filter lapangan Futsal, Basket, Padel, Badminton, atau Mini Soccer sesuai tanggal dan jam kosong yang tampil langsung di kartu venue.</p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="af-card p-4 h-100">
+            <div class="af-step-num">02</div>
+            <h5 class="fw-semibold">Bayar DP / Lunas</h5>
+            <p class="text-muted small mb-0">Slot langsung dikunci selama 60 menit. Pilih bayar DP 50% (pembulatan ribuan) atau lunas, lalu unggah bukti transfer atau QRIS.</p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="af-card p-4 h-100">
+            <div class="af-step-num">03</div>
+            <h5 class="fw-semibold">Dapat E-Ticket QR</h5>
+            <p class="text-muted small mb-0">Begitu kasir memverifikasi pembayaran, e-ticket QR muncul di halaman Akun. Tunjukkan saat check-in di lapangan.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="af-footer">
+    <div class="container">
+      <div class="row g-4">
+        <div class="col-md-5">
+          <div class="font-wordmark text-white fs-4 mb-2">ARENAFLOW</div>
+          <p class="small mb-2">Platform booking lapangan olahraga bebas bentrok — dibangun dengan Bootstrap 5, GitHub Pages, Google Apps Script, dan Google Sheets untuk Praktikum SIM (Statistika UII).</p>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="text-white fw-semibold small mb-2">Navigasi</div>
+          <ul class="list-unstyled small d-flex flex-column gap-1">
+            <li><a href="#katalog">Direktori Venue</a></li>
+            <li><a href="#malam-ini">Slot Malam Ini</a></li>
+            <li><a href="akun.html">Akun &amp; E-Ticket</a></li>
+          </ul>
+        </div>
+        <div class="col-6 col-md-4">
+          <div class="text-white fw-semibold small mb-2">Portal Pengelola</div>
+          <ul class="list-unstyled small d-flex flex-column gap-1">
+            <li><a href="login.html">Login Kasir &amp; Owner</a></li>
+            <li><a href="kasir.html">Dashboard Kasir</a></li>
+            <li><a href="owner.html">Dashboard Statistik Owner</a></li>
+          </ul>
+        </div>
+      </div>
+      <hr class="border-secondary opacity-25 my-4">
+      <div class="d-flex flex-wrap justify-content-between small">
+        <span>&copy; 2026 ArenaFlow Sports Booking</span>
+        <span>Praktikum Sistem Informasi Manajemen</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/hero.js"></script>
+  <script src="js/home.js"></script>
+</body>
+</html>

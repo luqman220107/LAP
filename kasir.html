@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panel Kasir — ArenaFlow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="css/theme.css" rel="stylesheet">
+</head>
+<body>
+  <nav class="af-navbar">
+    <div class="container d-flex align-items-center justify-content-between">
+      <a href="index.html" class="af-brand">
+        <span class="af-brand-mark"><i class="bi bi-layers-half"></i></span>
+        <span>
+          <span class="af-brand-text">ARENAFLOW</span>
+          <span class="af-brand-sub">PANEL KASIR</span>
+        </span>
+      </a>
+      <div class="d-flex align-items-center gap-2">
+        <span class="badge rounded-pill text-bg-light border px-3 py-2 d-none d-md-inline-flex align-items-center gap-1" id="kasir-venue-badge"><i class="bi bi-building"></i> -</span>
+        <button type="button" id="kasir-refresh-btn" class="btn btn-af-outline btn-sm" title="Refresh"><i class="bi bi-arrow-clockwise"></i></button>
+        <button type="button" id="kasir-logout-btn" class="btn btn-sm btn-outline-danger rounded-3">Keluar</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container py-4">
+    <div id="af-api-warning"></div>
+
+    <!-- KPI Grid -->
+    <div class="af-kpi-grid mb-4">
+      <div class="af-kpi-card">
+        <div class="af-kpi-label">Booking Hari Ini</div>
+        <div class="af-kpi-value" id="kpi-booking-today">0</div>
+      </div>
+      <div class="af-kpi-card">
+        <div class="af-kpi-label">Uang Masuk Hari Ini</div>
+        <div class="af-kpi-value text-success" id="kpi-money-today">Rp 0</div>
+      </div>
+      <div class="af-kpi-card">
+        <div class="af-kpi-label">Antrean Verifikasi</div>
+        <div class="af-kpi-value text-warning-emphasis" id="kpi-pending-verify">0</div>
+      </div>
+      <div class="af-kpi-card">
+        <div class="af-kpi-label">Terkonfirmasi Aktif</div>
+        <div class="af-kpi-value" id="kpi-confirmed">0</div>
+      </div>
+    </div>
+
+    <!-- Kasir Tabs -->
+    <ul class="nav nav-pills mb-4 gap-2 overflow-auto flex-nowrap pb-1" role="tablist">
+      <li class="nav-item"><button class="nav-link active rounded-pill text-nowrap" data-bs-toggle="pill" data-bs-target="#tab-jadwal"><i class="bi bi-grid-3x3-gap me-1"></i>Jadwal &amp; Tutup Slot</button></li>
+      <li class="nav-item"><button class="nav-link rounded-pill text-nowrap" data-bs-toggle="pill" data-bs-target="#tab-verifikasi"><i class="bi bi-shield-check me-1"></i>Verifikasi Bayar</button></li>
+      <li class="nav-item"><button class="nav-link rounded-pill text-nowrap" data-bs-toggle="pill" data-bs-target="#tab-walkin"><i class="bi bi-person-plus me-1"></i>Input Walk-in</button></li>
+      <li class="nav-item"><button class="nav-link rounded-pill text-nowrap" data-bs-toggle="pill" data-bs-target="#tab-checkin"><i class="bi bi-qr-code-scan me-1"></i>Check-in &amp; Daftar</button></li>
+    </ul>
+
+    <div class="tab-content">
+      <!-- Tab Jadwal -->
+      <div class="tab-pane fade show active" id="tab-jadwal">
+        <div class="af-card p-3 p-md-4 mb-3">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h5 class="fw-semibold mb-0">Grid Slot Venue</h5>
+            <div class="d-flex align-items-center gap-2">
+              <label class="small text-muted mb-0">Tanggal:</label>
+              <input type="date" id="kasir-slot-date" class="form-control form-control-sm" style="width:165px;border-radius:10px;">
+            </div>
+          </div>
+          <div class="small text-muted mb-3">Klik slot <strong>tersedia</strong> untuk menutup sementara, atau slot <strong>ditutup</strong> untuk membukanya kembali.</div>
+          <div id="kasir-slots-wrap"></div>
+        </div>
+      </div>
+
+      <!-- Tab Verifikasi -->
+      <div class="tab-pane fade" id="tab-verifikasi">
+        <div id="kasir-pending-list" class="d-flex flex-column gap-3">
+          <div class="af-card p-4 text-center text-muted">Memuat antrean verifikasi...</div>
+        </div>
+      </div>
+
+      <!-- Tab Walk-in -->
+      <div class="tab-pane fade" id="tab-walkin">
+        <div class="af-card p-4" style="max-width:680px;">
+          <h5 class="fw-semibold mb-3">Form Booking Walk-in (Langsung Lunas &amp; Terkonfirmasi)</h5>
+          <form id="kasir-walkin-form">
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Nama Pemesan</label>
+                <input type="text" id="wi-nama" class="form-control rounded-3" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">No. HP / WhatsApp</label>
+                <input type="tel" id="wi-hp" class="form-control rounded-3" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Pilih Lapangan</label>
+                <select id="wi-lap" class="form-select rounded-3" required></select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Metode Pembayaran</label>
+                <select id="wi-metode" class="form-select rounded-3">
+                  <option value="tunai">Tunai</option>
+                  <option value="QRIS">QRIS</option>
+                  <option value="transfer">Transfer</option>
+                </select>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Pilih Slot Jam Kosong (sesuai tanggal tab Jadwal)</label>
+              <div id="wi-slots-grid" class="af-slot-grid"></div>
+            </div>
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-3 border-top">
+              <div class="fw-bold tabular-nums">Total: <span id="wi-total">Rp 0</span></div>
+              <button type="submit" id="wi-submit-btn" class="btn btn-af-primary">Simpan Walk-in &amp; Terima Lunas</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Tab Check-in & Daftar -->
+      <div class="tab-pane fade" id="tab-checkin">
+        <div class="af-card p-3 p-md-4 mb-3">
+          <form id="kasir-search-booking-form" class="row g-2 align-items-end mb-3">
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Cari Kode Booking / Nama / No HP (bisa hasil scan QR)</label>
+              <input type="text" id="kasir-q" class="form-control rounded-3" placeholder="Misal: BK-261225-0001">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-semibold">Status</label>
+              <select id="kasir-status-filter" class="form-select rounded-3">
+                <option value="">Semua Status</option>
+                <option value="menunggu_bayar">Menunggu Bayar</option>
+                <option value="menunggu_verifikasi">Menunggu Verifikasi</option>
+                <option value="terkonfirmasi">Terkonfirmasi</option>
+                <option value="selesai">Selesai</option>
+                <option value="tidak_hadir">Tidak Hadir</option>
+                <option value="dibatalkan">Dibatalkan</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <button type="submit" class="btn btn-af-primary w-100">Cari Booking</button>
+            </div>
+          </form>
+          <div class="af-table-wrap">
+            <table class="table af-table align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>Kode</th>
+                  <th>Pemesan</th>
+                  <th>Jadwal</th>
+                  <th>Tagihan</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="kasir-bookings-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal Tolak Bukti (wajib alasan) -->
+  <div class="modal fade" id="modal-reject" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow-lg rounded-4">
+        <form id="form-reject-pay">
+          <div class="modal-header border-0">
+            <h5 class="modal-title fw-semibold">Tolak Bukti Pembayaran</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <input type="hidden" id="reject-pay-id">
+            <p class="small text-muted">Status booking akan kembali ke <strong>Menunggu Bayar</strong> dengan batas waktu baru 60 menit.</p>
+            <label class="form-label small fw-semibold">Alasan Penolakan (Wajib)</label>
+            <textarea id="reject-reason" class="form-control rounded-3" rows="3" placeholder="Misal: Foto buram / nominal kurang / bukti tidak sesuai rekening" required></textarea>
+          </div>
+          <div class="modal-footer border-0">
+            <button type="button" class="btn btn-af-outline" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" id="reject-submit-btn" class="btn btn-danger rounded-3">Tolak Bukti</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/kasir.js"></script>
+</body>
+</html>

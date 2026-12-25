@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Masuk — ArenaFlow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="css/theme.css" rel="stylesheet">
+</head>
+<body>
+  <div class="container-fluid p-0">
+    <div class="row g-0 min-vh-100">
+      <div class="col-lg-6 d-none d-lg-block position-relative" style="background: url('assets/sport-padel.jpg') center/cover no-repeat;">
+        <div class="position-absolute top-0 start-0 w-100 h-100" style="background: linear-gradient(180deg, rgba(13,20,32,0.45), rgba(13,20,32,0.85));"></div>
+        <div class="position-relative h-100 d-flex flex-column justify-content-between p-5 text-white">
+          <a href="index.html" class="text-white text-decoration-none">
+            <span class="font-wordmark fs-3 d-block">ARENAFLOW</span>
+            <span class="small" style="letter-spacing:0.32em;opacity:0.8;">SPORTS ARENA</span>
+          </a>
+          <div>
+            <h2 class="display-6 fw-bold mb-2">Satu pintu untuk Pelanggan, Kasir &amp; Owner.</h2>
+            <p class="text-white-50 mb-0">Masuk dan sistem otomatis mengarahkan Anda ke halaman sesuai peran yang terverifikasi di backend.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6 d-flex align-items-center justify-content-center p-4 p-md-5 bg-white">
+        <div class="w-100" style="max-width:420px;">
+          <a href="index.html" class="d-inline-flex align-items-center gap-1 text-muted text-decoration-none small mb-4">
+            <i class="bi bi-arrow-left"></i> Kembali ke Beranda
+          </a>
+          <h1 class="h3 fw-bold mb-1">Selamat Datang</h1>
+          <p class="text-muted small mb-4">Masuk menggunakan email dan password Anda.</p>
+          <div id="af-api-warning"></div>
+
+          <form id="af-login-form">
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Email</label>
+              <input type="email" id="login-email" class="form-control form-control-lg rounded-3 fs-6" placeholder="nama@email.com" required>
+            </div>
+            <div class="mb-4">
+              <label class="form-label small fw-semibold">Password</label>
+              <div class="input-group">
+                <input type="password" id="login-pass" class="form-control form-control-lg rounded-start-3 fs-6" placeholder="Masukkan password" required>
+                <button type="button" id="toggle-pass" class="btn btn-outline-secondary rounded-end-3"><i class="bi bi-eye"></i></button>
+              </div>
+            </div>
+            <button type="submit" id="login-btn" class="btn btn-af-primary w-100 py-2">Masuk</button>
+          </form>
+
+          <div class="text-center small text-muted mt-4">
+            Belum punya akun pelanggan? <a href="register.html" class="fw-semibold text-decoration-none" style="color:var(--af-primary);">Daftar di sini</a>
+          </div>
+          <div class="mt-4 p-3 rounded-3 bg-light small text-muted">
+            <div class="fw-semibold text-dark mb-1">Info Akun Pengelola</div>
+            Akun Kasir dibuat oleh Owner di panel admin. Akun Owner dibuat langsung di tab <code>Users</code> Google Sheets (atau lewat <code>setup.gs</code>).
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      window.AF_UTIL.renderConfigBanner('af-api-warning');
+      var toggle = document.getElementById('toggle-pass');
+      var passEl = document.getElementById('login-pass');
+      toggle.addEventListener('click', function () {
+        var isPwd = passEl.type === 'password';
+        passEl.type = isPwd ? 'text' : 'password';
+        toggle.innerHTML = isPwd ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>';
+      });
+
+      document.getElementById('af-login-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var btn = document.getElementById('login-btn');
+        btn.disabled = true;
+        window.AF_API.call('login', {
+          email: document.getElementById('login-email').value.trim(),
+          password: passEl.value
+        }, { loaderText: 'Memverifikasi akun...' })
+          .then(function (res) {
+            window.AF_AUTH.saveSession(res.token, res.user);
+            window.AF_UTIL.showToast('Login berhasil! Mengalihkan...', 'success');
+            var next = window.AF_UTIL.queryParam('next');
+            if (next && res.user.role === 'pelanggan') {
+              window.location.href = next;
+            } else {
+              window.AF_AUTH.redirectByRole(res.user);
+            }
+          })
+          .catch(function (err) {
+            window.AF_UTIL.showToast(err.message, 'error');
+          })
+          .finally(function () {
+            btn.disabled = false;
+          });
+      });
+    });
+  </script>
+</body>
+</html>
