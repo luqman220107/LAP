@@ -71,6 +71,17 @@
   <script>
     document.addEventListener('DOMContentLoaded', function () {
       window.AF_UTIL.renderConfigBanner('af-api-warning');
+      try {
+        var authErr = sessionStorage.getItem('af_auth_error');
+        if (authErr) {
+          sessionStorage.removeItem('af_auth_error');
+          var warnBox = document.getElementById('af-api-warning');
+          if (warnBox) {
+            warnBox.innerHTML += '<div class="alert alert-danger py-2 px-3 small rounded-3 mb-3"><i class="bi bi-exclamation-triangle me-1"></i>' + window.AF_UTIL.escapeHtml(authErr) + '</div>';
+          }
+          window.AF_UTIL.showToast(authErr, 'error');
+        }
+      } catch (e) {}
       var toggle = document.getElementById('toggle-pass');
       var passEl = document.getElementById('login-pass');
       toggle.addEventListener('click', function () {

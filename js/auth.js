@@ -39,7 +39,7 @@ window.AF_AUTH = {
   logout: function () {
     var token = window.AF_AUTH.getToken();
     if (token && window.AF_API && window.AF_API.isConfigured()) {
-      window.AF_API.call('logout', {}, { showLoader: false }).catch(function () {});
+      window.AF_API.call('logout', {}, { showLoader: false }).catch(function () { });
     }
     window.AF_AUTH.clearSession();
     window.location.href = 'index.html';
@@ -81,6 +81,9 @@ window.AF_AUTH = {
       })
       .catch(function (err) {
         window.AF_AUTH.clearSession();
+        try {
+          sessionStorage.setItem('af_auth_error', (err && err.message) ? err.message : 'Sesi tidak valid. Silakan login kembali.');
+        } catch (e) {}
         window.location.href = 'login.html';
         throw err;
       });

@@ -11,9 +11,26 @@
     var el = document.getElementById('af-countdown');
     if (!el || !batasStr) return;
 
-    var targetIso = String(batasStr).trim().replace(' ', 'T');
-    if (targetIso.indexOf('+') === -1 && targetIso.indexOf('Z') === -1) targetIso += '+07:00';
-    var targetMs = new Date(targetIso).getTime();
+    var raw = String(batasStr).trim();
+    var targetMs = NaN;
+    var mIso = raw.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})(?:[T\s]+(\d{1,2})[:.](\d{1,2})(?:[:.](\d{1,2}))?)?/);
+    var mLoc = raw.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})(?:[T\s]+(\d{1,2})[:.](\d{1,2})(?:[:.](\d{1,2}))?)?/);
+    var p2 = function (n) { return ('0' + n).slice(-2); };
+    if (mIso) {
+      targetMs = new Date(mIso[1] + '-' + p2(mIso[2]) + '-' + p2(mIso[3]) + 'T' + p2(mIso[4] || 0) + ':' + p2(mIso[5] || 0) + ':' + p2(mIso[6] || 0) + '+07:00').getTime();
+    } else if (mLoc) {
+      var d1 = parseInt(mLoc[1], 10);
+      var d2 = parseInt(mLoc[2], 10);
+      var dd = d2 > 12 && d1 <= 12 ? d2 : d1;
+      var mm = d2 > 12 && d1 <= 12 ? d1 : d2;
+      targetMs = new Date(mLoc[3] + '-' + p2(mm) + '-' + p2(dd) + 'T' + p2(mLoc[4] || 0) + ':' + p2(mLoc[5] || 0) + ':' + p2(mLoc[6] || 0) + '+07:00').getTime();
+    } else {
+      targetMs = new Date(raw).getTime();
+    }
+    if (isNaN(targetMs)) {
+      el.textContent = '--:--';
+      return;
+    }
 
     function tick() {
       var diff = Math.max(0, targetMs - Date.now());

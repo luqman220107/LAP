@@ -4,7 +4,7 @@
  */
 window.AF_CONFIG = {
   APP_NAME: 'ArenaFlow',
-  API_URL: 'https://script.google.com/macros/s/AKfycbz2cn-LKGb0008rJqRJI_4PjJZJqapqSSEfjrGl-EZABfnoBYu4Ov-3pWgOBqa78yWjOA/exec', // Contoh: 'https://script.google.com/macros/s/AKfycb.../exec'
+  API_URL: 'https://script.google.com/macros/s/AKfycbyRDU948SBz3vr09B_qJosCobqKQsSPA7h7fPzadMiUUwA0rLy8o3BOeyMXCc85BLY/exec', // Contoh: 'https://script.google.com/macros/s/AKfycb.../exec'
   CACHE_TTL_MS: 60 * 1000, // In-memory client cache 60 detik (invalidasi otomatis saat mutasi)
   SPORTS_ORDER: ['Padel', 'Futsal', 'Basket', 'Badminton', 'Mini Soccer']
 };
