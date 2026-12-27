@@ -6,19 +6,19 @@
   <title>Detail Venue &amp; Jadwal Slot — ArenaFlow</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
   <link href="css/theme.css" rel="stylesheet">
 </head>
-<body style="padding-bottom: 100px;">
+<body style="padding-bottom: 108px;">
   <nav class="af-navbar">
-    <div class="container d-flex align-items-center justify-content-between">
+    <div class="container d-flex align-items-center justify-content-between gap-2">
       <a href="index.html" class="af-brand">
         <span class="af-brand-mark"><i class="bi bi-layers-half"></i></span>
         <span>
-          <span class="af-brand-text">ARENAFLOW</span>
-          <span class="af-brand-sub">SPORTS ARENA</span>
+          <span class="af-brand-text">arenaflow<span class="af-brand-dot">.</span></span>
+          <span class="af-brand-sub">Sports Arena</span>
         </span>
       </a>
       <div class="d-flex align-items-center gap-2" id="af-nav-account"></div>
@@ -26,12 +26,12 @@
   </nav>
 
   <div id="af-maint-banner" class="af-maint-banner d-none">
-    <i class="bi bi-tools me-2"></i>Mode Maintenance aktif — tombol booking online sementara dinonaktifkan.
+    <i class="bi bi-tools me-2"></i>Mode Maintenance aktif &mdash; tombol booking online sementara dinonaktifkan.
   </div>
 
   <main class="container py-4">
     <div id="af-api-warning"></div>
-    <a href="index.html#katalog" class="text-decoration-none text-muted small d-inline-flex align-items-center gap-1 mb-3">
+    <a href="index.html#katalog" class="text-decoration-none text-muted small fw-semibold d-inline-flex align-items-center gap-1 mb-3">
       <i class="bi bi-arrow-left"></i> Kembali ke daftar venue
     </a>
 
@@ -40,20 +40,20 @@
     </div>
   </main>
 
-  <!-- Sticky Booking Summary Bar -->
+  <!-- Crisp White Sticky Summary Bar (ala MainYuk_v2) -->
   <div id="af-sticky-bar" class="af-sticky-bar">
     <div class="container d-flex flex-wrap align-items-center justify-content-between gap-3">
       <div>
-        <div class="small text-white-50" id="af-sticky-info">Belum ada slot dipilih</div>
-        <div class="fw-bold fs-5 tabular-nums">
-          <span id="af-sticky-total">Rp 0</span>
-          <span class="small fw-normal text-warning ms-2" id="af-sticky-dp"></span>
+        <div class="small text-muted fw-semibold" id="af-sticky-info">Belum ada slot dipilih</div>
+        <div class="d-flex align-items-baseline gap-2">
+          <span class="display-font fs-2 tabular-nums text-dark" id="af-sticky-total">Rp 0</span>
+          <span class="small fw-semibold" style="color:var(--af-orange-ink);" id="af-sticky-dp"></span>
         </div>
       </div>
       <div class="d-flex align-items-center gap-2">
-        <button type="button" id="af-clear-slots" class="btn btn-sm btn-outline-light rounded-3">Reset</button>
+        <button type="button" id="af-clear-slots" class="btn btn-af-subtle btn-sm">Reset</button>
         <button type="button" id="af-book-now-btn" class="btn btn-af-accent">
-          <i class="bi bi-calendar-check me-1"></i> Booking Sekarang
+          <i class="bi bi-calendar-check"></i>Booking Sekarang
         </button>
       </div>
     </div>
@@ -61,6 +61,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="js/config.js"></script>
+  <script src="js/courts.js"></script>
   <script src="js/api.js"></script>
   <script src="js/auth.js"></script>
   <script src="js/venue.js"></script>

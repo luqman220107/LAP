@@ -268,18 +268,22 @@ Seluruh backend wajib membaca/menulis berdasarkan konstanta **Indeks Kolom 0-bas
 
 # ZONA BAWAH: MASTER CONTEXT & LOGIKA SISTEM TERKINI (LIVING CONTEXT)
 
-- **Status Proyek:** Implementasi v1.0.0 selesai (Siap deploy ke GitHub Pages + Google Apps Script + Google Sheets + Drive).
+- **Status Proyek:** v2.0.0 aktif (Redesign Editorial Athletic + Showcase Per Lapangan ala `tracewood.aura.build` + DNA `MainYuk_v2.zip` + Perbaikan Menu HP & Pencarian).
 - **Arsitektur Aktif:** Modular (GitHub Pages frontend + Apps Script backend):
   - **Halaman HTML (Bootstrap 5):** `index.html`, `venue.html`, `checkout.html`, `akun.html`, `login.html`, `register.html`, `kasir.html`, `owner.html`.
-  - **Styling:** `css/theme.css` (design system ArenaFlow, KPI grid, slot grid, tabel responsif, heatmap, sidebar), `css/hero.css` (full-viewport cinematic hero ala AERIS, loader hairline, floating cards, ruler).
-  - **JavaScript:** `js/config.js`, `js/api.js` (POST `text/plain` + in-memory cache + invalidasi otomatis), `js/auth.js`, `js/hero.js`, `js/home.js`, `js/venue.js`, `js/checkout.js`, `js/akun.js`, `js/kasir.js`, `js/owner.js`.
-  - **Backend Apps Script:** `apps-script/setup.gs` (*Safe Migration* 8 tab PascalCase, seed 3 venue & 10 lapangan, trigger otomatis) dan `apps-script/code.gs` (`COL` mapping, `getDisplayValues()`, `SpreadsheetApp.flush()`, `LockService`, SHA-256, token 8 jam, upload Drive `Bukti Pembayaran`, backup Drive `Backup`, analytics & heatmap).
-  - **Aset Visual (`assets/`):** `sport-padel.jpg`, `sport-futsal.jpg`, `sport-basket.jpg`, `sport-badminton.jpg`. *(Catatan: foto khusus `sport-minisoccer.jpg` belum dapat dibuat karena batas kuota image generator, sementara Mini Soccer memakai `sport-futsal.jpg` agar bebas gambar rusak).*
+  - **Design System & Visual (`css/`):**
+    - `css/theme.css`: Palet `#F5F7F2` (off-white), `#052E1D` (hijau malam), `#0B7A4B` (hijau lapangan), `#F97316`/`#E86230` (oranye prime time), `#F2E4D3` (krem hangat); Font **Barlow Condensed** (heading uppercase), **Barlow** (body), **Instrument Serif Italic** (aksen editorial hero).
+    - `css/hero.css`: Fixed adaptive top navbar (`on-hero` transparan → solid saat scroll), panggung chapter per lapangan ala `tracewood.aura.build`, kartu *frosted glass* gelap/krem, dan **floating bottom dock**.
+  - **JavaScript (`js/`):** `config.js`, `courts.js` (SVG denah garis lapangan tampak atas: Futsal, Basket, Padel, Badminton, Mini Soccer), `api.js` (POST `text/plain` + in-memory cache + invalidasi otomatis), `auth.js`, `hero.js` (canvas blueprint wireframe + partikel voxel → morph ke foto lapangan nyata), `home.js` (offcanvas handler tutup-lalu-navigasi, bento olahraga, panel gelap malam ini, venue cards), `venue.js` (gallery, tab lapangan horizontal, date strip, slot grid hijau/oranye), `checkout.js`, `akun.js`, `kasir.js`, `owner.js` (Chart.js selaras palet + backdrop klik-luar sidebar HP).
+  - **Kotak Pencarian Beranda:** Ringkas 4 filter (**Olahraga**, **Lokasi**, **Tanggal**, **Jam main**) + tombol **Cari**. Input `"Cari Nama / Fasilitas"`, contoh `"Misal: Condongcatur, AC, parkir"`, dan label panjang `"Semua Olahraga"` telah dihapus.
+  - **Backend Apps Script:** `apps-script/setup.gs` (*Safe Migration* 8 tab PascalCase) & `apps-script/code.gs` (`COL` mapping, `getDisplayValues()`, `SpreadsheetApp.flush()`, `LockService`, SHA-256, token 8 jam, upload Drive `Bukti Pembayaran`, backup Drive `Backup`, analytics & heatmap).
+  - **Aset Visual (`assets/`):** `sport-padel.jpg`, `sport-futsal.jpg`, `sport-basket.jpg`, `sport-badminton.jpg`. *(Mini Soccer memakai fallback `sport-futsal.jpg` + denah SVG `courts.js`).*
 - **Nama Tab Sheets Aktif (PascalCase):** `Users`, `Venue`, `Lapangan`, `JadwalSlot`, `Booking`, `Pembayaran`, `LogAktivitas`, `Pengaturan`.
 - **Akun Demo Awal (`setup.gs` — ganti setelah deploy):**
   - Owner: `owner@arenaflow.id` / `owner123`
   - Kasir 1–3: `kasir1@arenaflow.id`, `kasir2@arenaflow.id`, `kasir3@arenaflow.id` / `kasir123`
   - Pelanggan: `budi@mail.com` / `user123`
 - **Log Pembaruan Resmi:**
-  - *2026-12-25:* Inisialisasi `ZettBOT.md` & penyusunan draf `prd.md` berdasarkan spesifikasi 11 halaman Praktikum SIM UII dan referensi visual AERIS.
-  - *2026-12-25:* Eksekusi penuh v1.0.0 — seluruh halaman Bootstrap 5, Hero sinematik ala AERIS, panel Kasir & Owner (Chart.js + Heatmap + Monitoring + Backup + CSV), serta backend Apps Script (`setup.gs` & `code.gs`) selesai dibuat dan lulus pemeriksaan sintaks.
+  - *2026-12-25:* Inisialisasi `ZettBOT.md` & draf `prd.md` berdasarkan spesifikasi 11 halaman Praktikum SIM UII.
+  - *2026-12-25:* Rilis v1.0.0 — seluruh halaman Bootstrap 5, panel Kasir & Owner, serta backend Apps Script selesai dibuat.
+  - *2026-12-27:* Rilis **v2.0.0** — redesign total ala **`tracewood.aura.build` (`nihh.mp4`)** + **`MainYuk_v2.zip`** + screenshot Promo (`08-15` krem & `2 JAM` hijau tua), tambah `js/courts.js`, perbaiki bug ID `malam-ini` di `js/home.js`, perbaiki menu garis tiga HP (offcanvas tutup dulu lalu navigasi + fixed adaptive navbar), tambah backdrop sidebar Owner, upgrade `venue.html` (gallery, tab lapangan, date strip), dan bersihkan kotak pencarian.

@@ -1,236 +1,289 @@
 /**
- * ArenaFlow — Cinematic Hero Controller (js/hero.js)
- * Terinspirasi dari nuansa visual AERIS Sky Homes:
- * - Loader hairline saat foto olahraga dimuat
- * - Pergantian chapter halus dengan efek zoom-in sinematik
- * - Transisi slide-up pada headline 2 baris
- * - Kartu "NEXT" di kanan bawah & ruler vertikal di tepi kanan
+ * ArenaFlow — Tracewood-Inspired Per-Court Blueprint -> Photo Stage (js/hero.js)
+ * - Canvas 2D lightweight: garis perspektif wireframe putih + partikel voxel melayang
+ * - Berpindah per lapangan via floating bottom dock, scroll wheel (optional inside stage),
+ *   keyboard arrows, atau tombol cepat.
+ * - Transisi halus: Intro (wireframe murni) -> Futsal (foto + glass dark) ->
+ *   Basket (foto + glass cream) -> Padel & Badminton (foto + specs) -> Booking Cepat (glass form)
  */
 (function () {
-  var CHAPTERS = [
-    {
-      label: '01 · Padel Court',
-      line1: 'Reserve',
-      line2: 'the Court',
-      sport: 'Padel',
-      img: 'assets/sport-padel.jpg',
-      nextTitle: 'Futsal Indoor',
-      nextSub: 'Interlock pro & lampu arena'
-    },
-    {
-      label: '02 · Futsal Arena',
-      line1: 'Play Into',
-      line2: 'the Night',
-      sport: 'Futsal',
-      img: 'assets/sport-futsal.jpg',
-      nextTitle: 'Basket Maple',
-      nextSub: 'Lantai kayu premium'
-    },
-    {
-      label: '03 · Basketball',
-      line1: 'Own Every',
-      line2: 'Possession',
-      sport: 'Basket',
-      img: 'assets/sport-basket.jpg',
-      nextTitle: 'Badminton Hall',
-      nextSub: 'Karpet standar turnamen'
-    },
-    {
-      label: '04 · Badminton',
-      line1: 'Sharp Lines',
-      line2: 'Bright Lights',
-      sport: 'Badminton',
-      img: 'assets/sport-badminton.jpg',
-      nextTitle: 'Mini Soccer',
-      nextSub: 'Rumput sintetis twilight'
-    },
-    {
-      label: '05 · Mini Soccer',
-      line1: 'No Chat.',
-      line2: 'Just Game.',
-      sport: 'Mini Soccer',
-      img: 'assets/sport-futsal.jpg',
-      nextTitle: 'Padel Glass',
-      nextSub: 'Kaca panoramik modern'
-    }
+  var chapters = [
+    { id: 'intro',     photo: '',                          wireAlpha: 0.96, showCue: true },
+    { id: 'futsal',    photo: 'assets/sport-futsal.jpg',   wireAlpha: 0.28, showCue: false },
+    { id: 'basket',    photo: 'assets/sport-basket.jpg',   wireAlpha: 0.14, showCue: false },
+    { id: 'padel',     photo: 'assets/sport-padel.jpg',    wireAlpha: 0.16, showCue: false },
+    { id: 'badminton', photo: 'assets/sport-badminton.jpg',wireAlpha: 0.18, showCue: false },
+    { id: 'booking',   photo: 'assets/sport-padel.jpg',    wireAlpha: 0.10, showCue: false }
   ];
 
   var idx = 0;
-  var timer = null;
+  var targetWire = 0.96;
+  var currentWire = 0.96;
+  var particles = [];
+  var rafId = null;
+  var canvas = null;
+  var ctx = null;
+  var W = 0;
+  var H = 0;
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var slides = [];
+  var t = 0;
 
-  function preloadImages(onProgress, onDone) {
-    var done = 0;
-    var total = CHAPTERS.length;
-    var finished = false;
-
-    function tick() {
-      done++;
-      if (typeof onProgress === 'function') {
-        onProgress(Math.min(100, Math.round((done / total) * 100)));
-      }
-      if (!finished && done >= total) {
-        finished = true;
-        if (typeof onDone === 'function') onDone();
-      }
-    }
-
-    // Timeout pengaman agar loader tidak pernah macet
-    setTimeout(function () {
-      if (!finished) {
-        finished = true;
-        if (typeof onProgress === 'function') onProgress(100);
-        if (typeof onDone === 'function') onDone();
-      }
-    }, 2800);
-
-    for (var i = 0; i < total; i++) {
-      var img = new Image();
-      img.onload = tick;
-      img.onerror = tick;
-      img.src = CHAPTERS[i].img;
+  function initParticles() {
+    particles = [];
+    var count = window.innerWidth < 640 ? 90 : 180;
+    for (var i = 0; i < count; i++) {
+      particles.push({
+        x: Math.random(),
+        y: Math.random(),
+        z: 0.25 + Math.random() * 0.75,
+        size: 1.5 + Math.random() * 3.8,
+        vx: (Math.random() - 0.5) * 0.00025,
+        vy: (Math.random() - 0.5) * 0.00025,
+        alpha: 0.25 + Math.random() * 0.7
+      });
     }
   }
 
-  function renderStage() {
-    var stage = document.getElementById('af-hero-stage');
-    var ruler = document.getElementById('af-hero-ruler');
+  function resize() {
+    if (!canvas) return;
+    var stage = document.getElementById('tw-stage');
     if (!stage) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = stage.clientWidth;
+    H = stage.clientHeight;
+    canvas.width = Math.max(1, Math.round(W * dpr));
+    canvas.height = Math.max(1, Math.round(H * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
 
-    stage.innerHTML = '';
-    slides = [];
-    for (var i = 0; i < CHAPTERS.length; i++) {
-      var div = document.createElement('div');
-      div.className = 'af-hero-slide' + (i === 0 ? ' active' : '');
-      div.style.backgroundImage = 'linear-gradient(135deg, rgba(13,20,32,0.28), rgba(15,118,110,0.22)), url("' + CHAPTERS[i].img + '")';
-      stage.appendChild(div);
-      slides.push(div);
+  function drawBlueprint(alpha) {
+    if (!ctx || alpha <= 0.01) return;
+    ctx.clearRect(0, 0, W, H);
+
+    // Subtle shifting vanishing point per chapter for spatial depth
+    var vpX = W * (0.5 + (idx - 2) * 0.025 + Math.sin(t * 0.35) * 0.015);
+    var vpY = H * (0.42 + Math.cos(t * 0.28) * 0.012);
+    var horizon = H * 0.44;
+
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255, 255, 255, ' + (alpha * 0.24).toFixed(3) + ')';
+    ctx.lineWidth = 1;
+
+    // Floor perspective court lines radiating from vanishing point
+    var cols = 12;
+    for (var c = 0; c <= cols; c++) {
+      var bx = (W * 1.4) * (c / cols) - W * 0.2;
+      ctx.beginPath();
+      ctx.moveTo(vpX + (bx - vpX) * 0.08, horizon);
+      ctx.lineTo(bx, H);
+      ctx.stroke();
     }
 
-    if (ruler) {
-      var dotsHtml = '<div class="af-ruler-track"></div>';
-      for (var d = 0; d < CHAPTERS.length; d++) {
-        dotsHtml += '<button type="button" class="af-ruler-dot' + (d === 0 ? ' active' : '') + '" data-hero-idx="' + d + '" aria-label="Chapter ' + (d + 1) + '"></button>';
+    // Horizontal perspective grid lines (court depth)
+    var rows = 9;
+    for (var r = 1; r <= rows; r++) {
+      var p = Math.pow(r / rows, 1.85);
+      var y = horizon + (H - horizon) * p;
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(W, y);
+      ctx.stroke();
+    }
+
+    // Architectural upper frame / stadium truss lines
+    ctx.strokeStyle = 'rgba(255, 255, 255, ' + (alpha * 0.34).toFixed(3) + ')';
+    ctx.lineWidth = 1.2;
+    var leftWall = W * 0.14;
+    var rightWall = W * 0.86;
+    var topY = H * 0.14;
+    ctx.strokeRect(leftWall, topY, rightWall - leftWall, H * 0.62);
+
+    // Inner goal / court box
+    var boxW = W * 0.34;
+    var boxH = H * 0.24;
+    ctx.strokeRect(vpX - boxW / 2, horizon - boxH * 0.35, boxW, boxH);
+
+    // Corner diagonals connecting outer frame to inner court box
+    ctx.beginPath();
+    ctx.moveTo(0, 0); ctx.lineTo(leftWall, topY);
+    ctx.moveTo(W, 0); ctx.lineTo(rightWall, topY);
+    ctx.moveTo(leftWall, topY); ctx.lineTo(vpX - boxW / 2, horizon - boxH * 0.35);
+    ctx.moveTo(rightWall, topY); ctx.lineTo(vpX + boxW / 2, horizon - boxH * 0.35);
+    ctx.stroke();
+
+    // Center court circle (projected ellipse)
+    ctx.strokeStyle = 'rgba(255, 255, 255, ' + (alpha * 0.5).toFixed(3) + ')';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.ellipse(vpX, H * 0.72, W * 0.14, H * 0.055, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Voxel / pixel dust particles (signature Tracewood opening!)
+    for (var i = 0; i < particles.length; i++) {
+      var pt = particles[i];
+      if (!reduced) {
+        pt.x += pt.vx;
+        pt.y += pt.vy;
+        if (pt.x < 0) pt.x = 1;
+        if (pt.x > 1) pt.x = 0;
+        if (pt.y < 0) pt.y = 1;
+        if (pt.y > 1) pt.y = 0;
       }
-      ruler.innerHTML = dotsHtml;
-      ruler.addEventListener('click', function (e) {
-        var btn = e.target.closest('[data-hero-idx]');
+      var px = pt.x * W;
+      var py = pt.y * H;
+      var sz = pt.size * pt.z;
+      ctx.fillStyle = 'rgba(255, 255, 255, ' + (alpha * pt.alpha * 0.72).toFixed(3) + ')';
+      ctx.fillRect(px, py, sz, sz);
+    }
+
+    ctx.restore();
+  }
+
+  function tick() {
+    t += 0.016;
+    currentWire += (targetWire - currentWire) * 0.08;
+    drawBlueprint(currentWire);
+    if (!reduced) rafId = requestAnimationFrame(tick);
+  }
+
+  function renderMiniWires() {
+    if (!window.courtSVG) return;
+    var els = document.querySelectorAll('[data-wire-court]');
+    for (var i = 0; i < els.length; i++) {
+      var type = els[i].getAttribute('data-wire-court');
+      els[i].innerHTML = window.courtSVG(type, { wire: true });
+    }
+  }
+
+  function goToChapter(newIdx) {
+    idx = Math.max(0, Math.min(chapters.length - 1, newIdx));
+    var ch = chapters[idx];
+    targetWire = ch.wireAlpha;
+    if (reduced) {
+      currentWire = targetWire;
+      drawBlueprint(currentWire);
+    }
+
+    var stage = document.getElementById('tw-stage');
+    if (stage) {
+      stage.classList.toggle('is-photo', idx > 0);
+    }
+
+    // Update photo layers
+    var photos = document.querySelectorAll('.tw-photo-layer');
+    for (var p = 0; p < photos.length; p++) {
+      photos[p].classList.toggle('active', photos[p].getAttribute('data-chapter-photo') === ch.id);
+    }
+
+    // Update chapter panels
+    var panels = document.querySelectorAll('.tw-chapter');
+    for (var k = 0; k < panels.length; k++) {
+      panels[k].classList.toggle('active', panels[k].getAttribute('data-chapter') === ch.id);
+    }
+
+    // Update bottom dock buttons
+    var btns = document.querySelectorAll('.tw-dock-btn');
+    for (var b = 0; b < btns.length; b++) {
+      btns[b].classList.toggle('active', parseInt(btns[b].getAttribute('data-go'), 10) === idx);
+    }
+
+    // Back to first line button
+    var back = document.getElementById('tw-back-top');
+    if (back) back.classList.toggle('show', idx > 0);
+
+    // Scroll cue
+    var cue = document.getElementById('tw-scroll-cue');
+    if (cue) cue.style.opacity = ch.showCue ? '1' : '0';
+  }
+
+  function setupTopNavObserver() {
+    var nav = document.getElementById('af-top-nav');
+    var stage = document.getElementById('tw-stage');
+    if (!nav || !stage || !window.IntersectionObserver) return;
+    new IntersectionObserver(function (entries) {
+      nav.classList.toggle('on-hero', entries[0].intersectionRatio > 0.12);
+    }, { threshold: [0, 0.12, 0.6] }).observe(stage);
+  }
+
+  function setupQuickSportPills() {
+    var box = document.getElementById('tw-quick-sports');
+    var hidden = document.getElementById('tw-quick-sport-val');
+    if (!box) return;
+    box.addEventListener('click', function (e) {
+      var pill = e.target.closest('.tw-pill-opt');
+      if (!pill) return;
+      var all = box.querySelectorAll('.tw-pill-opt');
+      for (var i = 0; i < all.length; i++) all[i].classList.remove('active');
+      pill.classList.add('active');
+      if (hidden) hidden.value = pill.getAttribute('data-qsport') || '';
+    });
+
+    var goBtn = document.getElementById('tw-quick-search-btn');
+    if (goBtn) {
+      goBtn.addEventListener('click', function () {
+        var sp = hidden ? hidden.value : '';
+        var filterSel = document.getElementById('af-filter-sport');
+        if (filterSel && sp) filterSel.value = sp;
+        if (window.AF_HOME && typeof window.AF_HOME.selectSport === 'function') {
+          window.AF_HOME.selectSport(sp);
+        }
+        var target = document.getElementById('katalog');
+        if (target) target.scrollIntoView({ behavior: 'smooth' });
+      });
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    canvas = document.getElementById('tw-wire-canvas');
+    if (!canvas) return;
+    ctx = canvas.getContext('2d');
+    initParticles();
+    resize();
+    renderMiniWires();
+    setupTopNavObserver();
+    setupQuickSportPills();
+
+    window.addEventListener('resize', resize);
+
+    var dock = document.getElementById('tw-dock');
+    if (dock) {
+      dock.addEventListener('click', function (e) {
+        var btn = e.target.closest('.tw-dock-btn');
         if (!btn) return;
-        goTo(parseInt(btn.getAttribute('data-hero-idx'), 10));
-        restartTimer();
-      });
-    }
-  }
-
-  function updateCopy(chapter) {
-    var labelEl = document.getElementById('af-chapter-label');
-    var line1 = document.getElementById('af-headline-1');
-    var line2 = document.getElementById('af-headline-2');
-    var nextThumb = document.getElementById('af-next-thumb');
-    var nextTitle = document.getElementById('af-next-title');
-    var nextSub = document.getElementById('af-next-sub');
-
-    if (labelEl) labelEl.style.opacity = '0';
-    if (line1) line1.classList.add('exit');
-    if (line2) {
-      setTimeout(function () { line2.classList.add('exit'); }, 60);
-    }
-
-    var nextChapter = CHAPTERS[(idx + 1) % CHAPTERS.length];
-
-    setTimeout(function () {
-      if (labelEl) {
-        labelEl.textContent = chapter.label;
-        labelEl.style.opacity = '1';
-      }
-      if (line1) {
-        line1.classList.remove('exit');
-        line1.classList.add('enter-start');
-        line1.textContent = chapter.line1;
-        void line1.offsetWidth;
-        line1.classList.remove('enter-start');
-      }
-      if (line2) {
-        setTimeout(function () {
-          line2.classList.remove('exit');
-          line2.classList.add('enter-start');
-          line2.textContent = chapter.line2;
-          void line2.offsetWidth;
-          line2.classList.remove('enter-start');
-        }, 50);
-      }
-      if (nextThumb) nextThumb.src = nextChapter.img;
-      if (nextTitle) nextTitle.textContent = chapter.nextTitle;
-      if (nextSub) nextSub.textContent = chapter.nextSub;
-    }, 360);
-  }
-
-  function goTo(newIndex) {
-    var total = CHAPTERS.length;
-    idx = ((newIndex % total) + total) % total;
-    for (var i = 0; i < slides.length; i++) {
-      if (i === idx) slides[i].classList.add('active');
-      else slides[i].classList.remove('active');
-    }
-    var dots = document.querySelectorAll('.af-ruler-dot');
-    for (var d = 0; d < dots.length; d++) {
-      if (d === idx) dots[d].classList.add('active');
-      else dots[d].classList.remove('active');
-    }
-    updateCopy(CHAPTERS[idx]);
-  }
-
-  function restartTimer() {
-    if (timer) clearInterval(timer);
-    if (reduced) return;
-    timer = setInterval(function () {
-      goTo(idx + 1);
-    }, 6200);
-  }
-
-  function bindScrollHint() {
-    var hint = document.getElementById('af-scroll-hint');
-    if (!hint) return;
-    function hideHint() {
-      hint.classList.add('hidden');
-      window.removeEventListener('scroll', hideHint);
-      window.removeEventListener('wheel', hideHint);
-      window.removeEventListener('touchmove', hideHint);
-    }
-    window.addEventListener('scroll', hideHint, { passive: true });
-    window.addEventListener('wheel', hideHint, { passive: true });
-    window.addEventListener('touchmove', hideHint, { passive: true });
-  }
-
-  function init() {
-    renderStage();
-    var nextBtn = document.getElementById('af-hero-next-card');
-    if (nextBtn) {
-      nextBtn.addEventListener('click', function () {
-        goTo(idx + 1);
-        restartTimer();
+        goToChapter(parseInt(btn.getAttribute('data-go'), 10));
       });
     }
 
-    var loaderBar = document.getElementById('af-hero-loader-bar');
-    var loader = document.getElementById('af-hero-loader');
+    var back = document.getElementById('tw-back-top');
+    if (back) {
+      back.addEventListener('click', function () { goToChapter(0); });
+    }
 
-    preloadImages(
-      function (pct) {
-        if (loaderBar) loaderBar.style.width = pct + '%';
-      },
-      function () {
-        setTimeout(function () {
-          if (loader) loader.classList.add('done');
-          document.body.classList.add('hero-ready');
-          restartTimer();
-        }, 250);
-      }
-    );
+    var navQuick = document.getElementById('af-nav-cta-quick');
+    if (navQuick) {
+      navQuick.addEventListener('click', function (e) {
+        e.preventDefault();
+        var stage = document.getElementById('tw-stage');
+        if (stage) {
+          stage.scrollIntoView({ behavior: 'smooth' });
+          goToChapter(5);
+        }
+      });
+    }
 
-    bindScrollHint();
-  }
+    // Keyboard navigation when hero is visible
+    document.addEventListener('keydown', function (e) {
+      if (/^(INPUT|SELECT|TEXTAREA)$/.test((e.target.tagName || ''))) return;
+      if (window.scrollY > window.innerHeight * 0.6) return;
+      if (e.key === 'ArrowRight') goToChapter(idx + 1);
+      else if (e.key === 'ArrowLeft') goToChapter(idx - 1);
+    });
 
-  document.addEventListener('DOMContentLoaded', init);
+    // Expose for external jump links
+    window.AF_STAGE = { goTo: goToChapter };
+
+    goToChapter(0);
+    if (reduced) drawBlueprint(currentWire);
+    else tick();
+  });
 })();

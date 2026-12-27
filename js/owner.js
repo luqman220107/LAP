@@ -32,6 +32,8 @@
       else btns[b].classList.remove('active');
     }
     document.getElementById('owner-sidebar').classList.remove('open');
+    var bd = document.getElementById('owner-sidebar-backdrop');
+    if (bd) bd.classList.remove('show');
     loadSection(name, false);
   }
 
@@ -139,8 +141,8 @@
             datasets: [{
               label: 'Pendapatan (Rp)',
               data: ch.revenue_values.length ? ch.revenue_values : [0],
-              borderColor: '#0f766e',
-              backgroundColor: 'rgba(15,118,110,0.12)',
+              borderColor: '#0B7A4B',
+              backgroundColor: 'rgba(11,122,75,0.12)',
               fill: true,
               tension: 0.32
             }]
@@ -155,7 +157,7 @@
             labels: ['Online', 'Walk-in'],
             datasets: [{
               data: [ch.source.online || 0, ch.source.walkin || 0],
-              backgroundColor: ['#0f766e', '#f59e0b']
+              backgroundColor: ['#0B7A4B', '#F97316']
             }]
           },
           options: { responsive: true, maintainAspectRatio: false }
@@ -169,7 +171,7 @@
             datasets: [{
               label: 'Okupansi (%)',
               data: ch.occupancy_courts.map(function (c) { return c.rate; }),
-              backgroundColor: '#0d9488',
+              backgroundColor: '#0B7A4B',
               borderRadius: 6
             }]
           },
@@ -184,7 +186,7 @@
             datasets: [{
               label: 'Jam Terpakai',
               data: ch.top_sports.map(function (x) { return x.jam; }),
-              backgroundColor: '#f59e0b',
+              backgroundColor: '#F97316',
               borderRadius: 6
             }]
           },
@@ -362,7 +364,16 @@
     document.getElementById('owner-logout-btn').addEventListener('click', window.AF_AUTH.logout);
     document.getElementById('sidebar-toggle').addEventListener('click', function () {
       document.getElementById('owner-sidebar').classList.toggle('open');
+      var bd = document.getElementById('owner-sidebar-backdrop');
+      if (bd) bd.classList.toggle('show');
     });
+    var sbBackdrop = document.getElementById('owner-sidebar-backdrop');
+    if (sbBackdrop) {
+      sbBackdrop.addEventListener('click', function () {
+        document.getElementById('owner-sidebar').classList.remove('open');
+        sbBackdrop.classList.remove('show');
+      });
+    }
 
     window.AF_AUTH.requirePageAuth(['owner'])
       .then(function () {

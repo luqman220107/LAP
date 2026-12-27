@@ -143,6 +143,6 @@
 
         loadBookings(false);
       })
-      .catch(function () {});
+      .catch(function () { });
   });
 })();
